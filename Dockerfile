@@ -1,8 +1,9 @@
-# Etapa 1: Construcción
-FROM eclipse-temurin:21-jdk-alpine AS build
+# Etapa 1: Build
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY . .
-RUN ./mvnw clean package -DskipTests
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
 
 # Etapa 2: Ejecución
 FROM eclipse-temurin:21-jre-alpine
