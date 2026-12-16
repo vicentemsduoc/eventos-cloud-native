@@ -6,7 +6,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.*;
+import software.amazon.awssdk.services.s3.model.CopyObjectRequest;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Object;
 
 import java.io.IOException;
 import java.util.List;
@@ -71,7 +77,6 @@ public class S3ServiceImpl implements S3Service {
 
     @Override
     public String moveOrRenameFile(String sourceKey, String destinationKey) {
-        // Copiar
         CopyObjectRequest copyRequest = CopyObjectRequest.builder()
                 .sourceBucket(bucketName)
                 .sourceKey(sourceKey)
@@ -80,9 +85,41 @@ public class S3ServiceImpl implements S3Service {
                 .build();
         s3Client.copyObject(copyRequest);
 
-        // Eliminar el original
         deleteFile(sourceKey);
 
         return destinationKey;
+    }
+
+    @Override
+    public String uploadTicket(Long eventoId, Long usuarioId, String ticketId, MultipartFile file) throws IOException {
+        String key = "tickets/" + eventoId + "/" + usuarioId + "/" + ticketId + "-" + file.getOriginalFilename();
+
+        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                .bucket(bucketName)
+                .key(key)
+                .contentType(file.getContentType())
+                .build();
+
+        s3Client.putObject(putObjectRequest, RequestBody.fromBytes(file.getBytes()));
+        return key;
+    }
+
+    @Override
+    public List<String> listTicketsByEvento(Long eventoId) {
+        return listFiles("tickets/" + eventoId + "/");
+    }
+
+    @Override
+    public List<String> listTicketsByUsuario(Long usuarioId) {
+        return listFiles("tickets/").stream()
+                .filter(key -> key.contains("/" + usuarioId + "/"))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void deleteTicketFile(String key) {
+        if (key != null && key.startsWith("tickets/")) {
+            deleteFile(key);
+        }
     }
 }

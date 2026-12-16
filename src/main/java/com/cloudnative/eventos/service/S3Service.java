@@ -16,4 +16,12 @@ public interface S3Service {
     List<String> listFiles(String prefix);
 
     String moveOrRenameFile(String sourceKey, String destinationKey);
+
+    String uploadTicket(Long eventoId, Long usuarioId, String ticketId, MultipartFile file) throws IOException;
+
+    List<String> listTicketsByEvento(Long eventoId);
+
+    List<String> listTicketsByUsuario(Long usuarioId);
+
+    void deleteTicketFile(String key);
 }
