@@ -14,7 +14,5 @@ public class RabbitMQIntegrationTest {
     @Test
     public void testSendMessage() {
         rabbitTemplate.convertAndSend("myQueue", "Hello, RabbitMQ!");
-        // Aquí puedes agregar validaciones si quieres
-        // (por ejemplo, verificar que el mensaje llegó, consultar logs, etc.)
     }
 }
