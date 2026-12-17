@@ -17,11 +17,10 @@ public class TicketConsumer {
     @RabbitListener(queues = "cola-tickets")
     public void procesarTicket(Ticket ticket) {
         try {
-            ticket.setEstado("PROCESADO");
             ticketRepository.save(ticket);
-            log.info("Ticket procesado y guardado: {}", ticket.getCodigoTicket());
+            log.info("Ticket procesado y guardado: {}", ticket.getTicketId());
         } catch (Exception e) {
-            log.error("Error al procesar ticket: {}", e.getMessage());
+            log.error("Error al procesar ticket {}: {}", ticket.getTicketId(), e.getMessage());
         }
     }
 }

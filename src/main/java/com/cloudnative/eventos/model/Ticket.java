@@ -36,4 +36,6 @@ public class Ticket {
     private String nombreArchivo;
 
     private String contentType;
+
+    private String estado;
 }

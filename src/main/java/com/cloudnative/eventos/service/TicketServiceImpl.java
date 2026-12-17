@@ -3,6 +3,8 @@ package com.cloudnative.eventos.service;
 import com.cloudnative.eventos.model.Ticket;
 import com.cloudnative.eventos.repository.TicketRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,13 +14,16 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TicketServiceImpl implements TicketService {
 
     private final TicketRepository ticketRepository;
     private final S3Service s3Service;
+    private final RabbitTemplate rabbitTemplate;
 
     @Override
     public Ticket crearTicket(Long eventoId, Long usuarioId, String ticketId, MultipartFile file) throws IOException {
+
         String s3Key = s3Service.uploadTicket(eventoId, usuarioId, ticketId, file);
 
         Ticket ticket = new Ticket();
@@ -29,8 +34,17 @@ public class TicketServiceImpl implements TicketService {
         ticket.setFechaCreacion(LocalDateTime.now());
         ticket.setNombreArchivo(file.getOriginalFilename());
         ticket.setContentType(file.getContentType());
+        ticket.setEstado("GENERADO");
 
-        return ticketRepository.save(ticket);
+        try {
+            rabbitTemplate.convertAndSend("cola-tickets", ticket);
+            log.info("Ticket enviado a cola-tickets: {}", ticketId);
+        } catch (Exception e) {
+            log.error("Error al enviar a cola-tickets. Enviando a cola-errores: {}", e.getMessage());
+            rabbitTemplate.convertAndSend("cola-errores", ticket);
+        }
+
+        return ticket;
     }
 
     @Override
