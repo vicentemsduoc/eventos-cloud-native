@@ -70,4 +70,14 @@ public class RabbitMQConfig {
 
         return retryTemplate;
     }
+
+    @Bean
+    public Queue colaTickets() {
+        return new Queue("cola-tickets", true);
+    }
+
+    @Bean
+    public Queue colaErrores() {
+        return new Queue("cola-errores", true);
+    }
 }
