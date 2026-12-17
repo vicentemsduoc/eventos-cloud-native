@@ -7,7 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
+import com.cloudnative.eventos.model.TicketProcesado;
+import com.cloudnative.eventos.repository.TicketProcesadoRepository;
 import java.io.IOException;
 import java.util.List;
 
@@ -17,6 +18,7 @@ import java.util.List;
 public class TicketController {
 
     private final TicketService ticketService;
+    private final TicketProcesadoRepository ticketProcesadoRepository;
 
     @PostMapping
     public ResponseEntity<Ticket> crearTicket(
@@ -42,5 +44,10 @@ public class TicketController {
     public ResponseEntity<Void> eliminarTicket(@PathVariable Long id) {
         ticketService.eliminarTicket(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/procesados")
+    public ResponseEntity<List<TicketProcesado>> listarProcesados() {
+        return ResponseEntity.ok(ticketProcesadoRepository.findAll());
     }
 }
