@@ -3,6 +3,7 @@ package com.cloudnative.eventos.controller;
 import com.cloudnative.eventos.model.Ticket;
 import com.cloudnative.eventos.service.TicketService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,7 +25,7 @@ public class TicketController {
             @RequestParam String ticketId,
             @RequestParam MultipartFile file) throws IOException {
         Ticket ticket = ticketService.crearTicket(eventoId, usuarioId, ticketId, file);
-        return ResponseEntity.ok(ticket);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ticket);
     }
 
     @GetMapping("/evento/{eventoId}")

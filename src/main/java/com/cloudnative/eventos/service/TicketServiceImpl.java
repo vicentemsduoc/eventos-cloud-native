@@ -36,15 +36,17 @@ public class TicketServiceImpl implements TicketService {
         ticket.setContentType(file.getContentType());
         ticket.setEstado("GENERADO");
 
+        Ticket ticketGuardado = ticketRepository.save(ticket);
+
         try {
-            rabbitTemplate.convertAndSend("cola-tickets", ticket);
+            rabbitTemplate.convertAndSend("cola-tickets", ticketGuardado);
             log.info("Ticket enviado a cola-tickets: {}", ticketId);
         } catch (Exception e) {
             log.error("Error al enviar a cola-tickets. Enviando a cola-errores: {}", e.getMessage());
-            rabbitTemplate.convertAndSend("cola-errores", ticket);
+            rabbitTemplate.convertAndSend("cola-errores", ticketGuardado);
         }
 
-        return ticket;
+        return ticketGuardado;
     }
 
     @Override
