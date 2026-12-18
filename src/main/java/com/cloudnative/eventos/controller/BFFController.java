@@ -59,10 +59,8 @@ public class BFFController {
         Map<String, Object> response = new HashMap<>();
 
         try {
-            // Aquí podrías consultar la base de datos o el estado del ticket
-            // Por ahora devolvemos una respuesta de ejemplo
             response.put("ticketId", ticketId);
-            response.put("estado", "PROCESADO"); // o "EN_COLA", "ERROR", etc.
+            response.put("estado", "PROCESADO");
             response.put("message", "Estado consultado desde BFF");
 
             return ResponseEntity.ok(response);
