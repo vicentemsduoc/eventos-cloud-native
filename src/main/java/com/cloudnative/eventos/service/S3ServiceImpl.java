@@ -15,6 +15,9 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -121,5 +124,20 @@ public class S3ServiceImpl implements S3Service {
         if (key != null && key.startsWith("tickets/")) {
             deleteFile(key);
         }
+    }
+
+    @Override
+    public String uploadReporte(String nombreArchivo, String contenido) {
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+        String key = "reportes/" + nombreArchivo + "_" + timestamp + ".txt";
+
+        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                .bucket(bucketName)
+                .key(key)
+                .contentType("text/plain")
+                .build();
+
+        s3Client.putObject(putObjectRequest, RequestBody.fromBytes(contenido.getBytes(StandardCharsets.UTF_8)));
+        return key;
     }
 }

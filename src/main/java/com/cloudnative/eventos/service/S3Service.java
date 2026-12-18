@@ -24,4 +24,6 @@ public interface S3Service {
     List<String> listTicketsByUsuario(Long usuarioId);
 
     void deleteTicketFile(String key);
+
+    String uploadReporte(String nombreArchivo, String contenido);
 }

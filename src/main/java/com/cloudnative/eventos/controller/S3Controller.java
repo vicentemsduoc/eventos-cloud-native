@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -19,7 +20,6 @@ public class S3Controller {
 
     private final S3Service s3Service;
 
-    // Subir archivo a una carpeta (ej: número de resumen)
     @PostMapping("/upload")
     public ResponseEntity<String> uploadFile(
             @RequestParam("folder") String folder,
@@ -29,7 +29,6 @@ public class S3Controller {
         return ResponseEntity.ok("Archivo subido correctamente: " + key);
     }
 
-    // Descargar archivo
     @GetMapping("/download")
     public ResponseEntity<ByteArrayResource> downloadFile(@RequestParam("key") String key) {
         byte[] data = s3Service.downloadFile(key);
@@ -42,21 +41,18 @@ public class S3Controller {
                 .body(resource);
     }
 
-    // Eliminar archivo
     @DeleteMapping("/delete")
     public ResponseEntity<String> deleteFile(@RequestParam("key") String key) {
         s3Service.deleteFile(key);
         return ResponseEntity.ok("Archivo eliminado: " + key);
     }
 
-    // Listar archivos (opcionalmente por prefijo/carpeta)
     @GetMapping("/list")
     public ResponseEntity<List<String>> listFiles(@RequestParam(value = "prefix", required = false) String prefix) {
         List<String> files = s3Service.listFiles(prefix == null ? "" : prefix);
         return ResponseEntity.ok(files);
     }
 
-    // Mover o renombrar archivo
     @PostMapping("/move")
     public ResponseEntity<String> moveFile(
             @RequestParam("sourceKey") String sourceKey,
@@ -64,5 +60,16 @@ public class S3Controller {
 
         String newKey = s3Service.moveOrRenameFile(sourceKey, destinationKey);
         return ResponseEntity.ok("Archivo movido/renombrado a: " + newKey);
+    }
+
+    @PostMapping("/reporte")
+    public ResponseEntity<String> generarReporte() {
+        String contenido = "Reporte generado automáticamente\n" +
+                "Fecha: " + LocalDateTime.now() + "\n" +
+                "Estado: OK\n" +
+                "Descripción: Reporte de prueba del sistema de eventos Cloud Native.";
+
+        String key = s3Service.uploadReporte("reporte_eventos", contenido);
+        return ResponseEntity.ok("Reporte generado y subido a S3: " + key);
     }
 }
